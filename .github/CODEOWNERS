@@ -1,0 +1,27 @@
+# EnterpriseX ERP - Repository Domain Code Owners
+# Requires specific domain reviewer approval before merging to protected branches
+
+# Core Architecture & Database Schema
+/database/                  @enterprise-x/lead-architect @enterprise-x/dba-team
+/backend/src/db/            @enterprise-x/lead-architect @enterprise-x/dba-team
+
+# Financial Ledger, General Ledger & Taxes
+/backend/src/modules/finance/       @enterprise-x/finance-leads
+/python-service/app/finance/        @enterprise-x/finance-leads
+/python-service/app/tax/            @enterprise-x/finance-leads
+
+# Procurement & Vendors
+/backend/src/modules/procurement/   @enterprise-x/procurement-leads
+
+# Inventory & Warehousing
+/backend/src/modules/inventory/     @enterprise-x/warehouse-leads
+
+# Cross-Module Workflow Sagas & Compensation
+/backend/src/modules/workflow/      @enterprise-x/core-infra-leads
+
+# Frontend & Presentation Layer
+/frontend/                          @enterprise-x/frontend-leads
+
+# DevOps, Docker & CI/CD
+/docker/                    @enterprise-x/devops-team
+/.github/workflows/         @enterprise-x/devops-team

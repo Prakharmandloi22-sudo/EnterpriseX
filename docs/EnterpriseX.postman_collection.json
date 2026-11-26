@@ -1,0 +1,128 @@
+{
+  "info": {
+    "name": "EnterpriseX ERP API Collection",
+    "description": "Postman collection for EnterpriseX ERP (Express Core + FastAPI Analytics)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Auth - Login (Admin)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@enterprisex.io\",\n  \"password\": \"Admin@123456\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:4000/api/v1/auth/login",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "4000",
+          "path": ["api", "v1", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "02. Finance - Chart of Accounts",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+        ],
+        "url": {
+          "raw": "http://localhost:4000/api/v1/finance/coa",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "4000",
+          "path": ["api", "v1", "finance", "coa"]
+        }
+      }
+    },
+    {
+      "name": "03. Finance - Post Journal Entry",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"entryDate\": \"2026-02-26\",\n  \"description\": \"Consulting Fees Paid via Cash\",\n  \"lines\": [\n    { \"accountId\": \"acc-5030\", \"debit\": 1200, \"credit\": 0 },\n    { \"accountId\": \"acc-1010\", \"debit\": 0, \"credit\": 1200 }\n  ]\n}"
+        },
+        "url": {
+          "raw": "http://localhost:4000/api/v1/finance/journals",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "4000",
+          "path": ["api", "v1", "finance", "journals"]
+        }
+      }
+    },
+    {
+      "name": "04. Procurement - Create Purchase Order",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vendorId\": \"ven-001\",\n  \"warehouseId\": \"wh-001\",\n  \"items\": [\n    { \"productId\": \"prod-001\", \"quantityOrdered\": 5, \"unitPrice\": 1450 }\n  ]\n}"
+        },
+        "url": {
+          "raw": "http://localhost:4000/api/v1/procurement/orders",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "4000",
+          "path": ["api", "v1", "procurement", "orders"]
+        }
+      }
+    },
+    {
+      "name": "05. Saga - Purchase-to-Pay Workflow",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"poId\": \"po-001\",\n  \"warehouseId\": \"wh-001\",\n  \"invoiceNumber\": \"BILL-POSTMAN-001\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:4000/api/v1/workflows/purchase-to-pay",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "4000",
+          "path": ["api", "v1", "workflows", "purchase-to-pay"]
+        }
+      }
+    },
+    {
+      "name": "06. Python FastAPI - Calculate Tax",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jurisdiction\": \"US_NY\",\n  \"items\": [\n    { \"sku\": \"SKU-SVR-X1\", \"amount\": 2500, \"category\": \"Hardware\", \"is_exempt\": false },\n    { \"sku\": \"SKU-EDU-01\", \"amount\": 400, \"category\": \"education\", \"is_exempt\": true }\n  ]\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/v1/finance/calculate-tax",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "v1", "finance", "calculate-tax"]
+        }
+      }
+    }
+  ]
+}

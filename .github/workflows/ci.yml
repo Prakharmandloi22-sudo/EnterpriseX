@@ -1,0 +1,87 @@
+name: EnterpriseX CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, staging, 'release/*']
+  pull_request:
+    branches: [main, staging]
+
+jobs:
+  backend-test:
+    name: Backend Test & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install Dependencies
+        run: |
+          cd backend
+          npm ci
+
+      - name: Run Vitest Suite
+        run: |
+          cd backend
+          npm test
+
+  python-service-test:
+    name: Python Finance & Reporting Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          cd python-service
+          pip install -r requirements.txt
+
+      - name: Run Pytest Suite
+        run: |
+          cd python-service
+          pytest
+
+  frontend-build:
+    name: Frontend Build & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Build Next.js Production Bundle
+        run: |
+          cd frontend
+          npm run build
+
+  docker-compose-validate:
+    name: Validate Docker Compose Configuration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Compose File Syntax
+        run: |
+          cd docker
+          docker compose config -q

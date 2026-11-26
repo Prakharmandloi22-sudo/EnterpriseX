@@ -1,0 +1,120 @@
+version: '3.8'
+
+services:
+  # 1. PostgreSQL Database (System of Record)
+  postgres:
+    image: postgres:16-alpine
+    container_name: enterprisex-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: enterprisex_admin
+      POSTGRES_PASSWORD: change_me_in_prod
+      POSTGRES_DB: enterprisex_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../database/migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ../database/seeds/001_seed_data.sql:/docker-entrypoint-initdb.d/02_seeds.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U enterprisex_admin -d enterprisex_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - enterprisex-internal
+
+  # 2. Redis Cache & Job Broker
+  redis:
+    image: redis:7-alpine
+    container_name: enterprisex-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - enterprisex-internal
+
+  # 3. Core Node.js / Express ERP Backend
+  backend:
+    build:
+      context: ../backend
+      dockerfile: ../docker/Dockerfile.backend
+    container_name: enterprisex-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://enterprisex_admin:change_me_in_prod@postgres:5432/enterprisex_db
+      REDIS_URL: redis://redis:6379
+      PYTHON_SERVICE_URL: http://python-service:8000
+      JWT_SECRET: super_secret_jwt_hmac_sha256_key_for_dev_min_32_chars_long
+      JWT_REFRESH_SECRET: super_secret_jwt_refresh_token_key_dev_minimum_32_chars
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - enterprisex-internal
+
+  # 4. Python FastAPI Finance & Reporting Service
+  python-service:
+    build:
+      context: ../python-service
+      dockerfile: ../docker/Dockerfile.python
+    container_name: enterprisex-python
+    restart: unless-stopped
+    environment:
+      PYTHONUNBUFFERED: "1"
+      PORT: 8000
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - enterprisex-internal
+
+  # 5. Next.js Frontend Presentation Tier
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: ../docker/Dockerfile.frontend
+    container_name: enterprisex-frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+      NEXT_PUBLIC_PYTHON_API_URL: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+      - python-service
+    networks:
+      - enterprisex-internal
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  enterprisex-internal:
+    driver: bridge

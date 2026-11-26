@@ -1,0 +1,164 @@
+openapi: 3.0.3
+info:
+  title: EnterpriseX ERP Core & Analytics API
+  description: Modular Enterprise Resource Planning API covering Procurement, Inventory, Sales, Invoicing, General Ledger, Sagas, and Analytics.
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Core Express ERP API
+  - url: http://localhost:8000/api/v1
+    description: Python FastAPI Finance & Analytics Service
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []
+
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user & issue JWT tokens
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  example: admin@enterprisex.io
+                password:
+                  type: string
+                  example: Admin@123456
+      responses:
+        '200':
+          description: Authentication successful
+        '401':
+          description: Invalid credentials
+
+  /finance/coa:
+    get:
+      summary: Retrieve Chart of Accounts with real-time balances
+      responses:
+        '200':
+          description: List of accounts
+
+  /finance/journals:
+    post:
+      summary: Post a balanced double-entry journal entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entryDate, description, lines]
+              properties:
+                entryDate:
+                  type: string
+                  format: date
+                description:
+                  type: string
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    required: [accountId, debit, credit]
+                    properties:
+                      accountId:
+                        type: string
+                      debit:
+                        type: number
+                      credit:
+                        type: number
+      responses:
+        '201':
+          description: Journal entry posted
+        '400':
+          description: Imbalanced entry or closed accounting period
+
+  /finance/trial-balance:
+    get:
+      summary: Generate trial balance and equilibrium verification
+      responses:
+        '200':
+          description: Balanced trial balance
+
+  /procurement/orders:
+    get:
+      summary: List purchase orders
+      responses:
+        '200':
+          description: List of POs
+    post:
+      summary: Create purchase order with approval threshold evaluation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [vendorId, warehouseId, items]
+      responses:
+        '201':
+          description: PO created
+
+  /inventory/receipts:
+    post:
+      summary: Process Goods Receipt Note (GRN) and update stock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purchaseOrderId, warehouseId, items]
+      responses:
+        '201':
+          description: GRN posted and stock updated
+
+  /invoicing/bills:
+    post:
+      summary: Post Vendor Bill with 3-Way Matching and Idempotency Protection
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Bill created
+        '200':
+          description: Idempotent replay of existing bill
+
+  /workflows/purchase-to-pay:
+    post:
+      summary: Execute End-to-End Purchase-to-Pay Saga Orchestration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [poId, warehouseId]
+              properties:
+                poId:
+                  type: string
+                warehouseId:
+                  type: string
+                failAtStep:
+                  type: string
+                  enum: [APPROVE, GOODS_RECEIPT, MATCH_AND_BILL, SETTLE_PAYMENT]
+      responses:
+        '200':
+          description: Saga completed successfully
+        '422':
+          description: Saga step failed and compensated safely

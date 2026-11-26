@@ -1,0 +1,16 @@
+{
+  "name": "enterprisex-monorepo",
+  "version": "1.0.0",
+  "description": "EnterpriseX ERP - Integrated Monorepo",
+  "scripts": {
+    "test:backend": "cd backend && npm test",
+    "test:python": "cd python-service && python -m pytest",
+    "test:incidents": "cd backend && npx tsx ../scripts/simulate_incidents.ts",
+    "test:all": "npm run test:backend && npm run test:python && npm run test:incidents",
+    "build:backend": "cd backend && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:python": "cd python-service && python -m uvicorn app.main:app --port 8000 --reload"
+  }
+}
