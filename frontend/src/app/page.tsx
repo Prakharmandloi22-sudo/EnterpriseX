@@ -95,7 +95,7 @@ export default function EnterpriseXDashboard() {
 
     try {
       const failStep = simulateFailure ? 'MATCH_AND_BILL' : undefined;
-      const res = await fetch('http://localhost:4000/api/v1/workflows/purchase-to-pay', {
+      const res = await fetch('http://localhost:4005/api/v1/workflows/purchase-to-pay', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
