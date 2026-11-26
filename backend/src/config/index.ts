@@ -27,7 +27,7 @@ export const config = {
   },
 
   pythonService: {
-    url: process.env.PYTHON_SERVICE_URL || 'http://localhost:8000',
+    url: process.env.PYTHON_SERVICE_URL || 'http://localhost:8005',
     apiKey: process.env.PYTHON_SERVICE_API_KEY || 'enterprisex_internal_service_key_dev_2026'
   },
 

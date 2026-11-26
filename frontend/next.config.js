@@ -10,7 +10,7 @@ const nextConfig = {
       },
       {
         source: '/api/analytics/:path*',
-        destination: 'http://localhost:8000/api/v1/analytics/:path*',
+        destination: 'http://localhost:8005/api/v1/analytics/:path*',
       },
     ];
   },
